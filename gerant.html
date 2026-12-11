@@ -10,6 +10,51 @@
 <title>Espace gérant</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+.pbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;background:var(--line);border-radius:12px;padding:3px}
+.seg button{background:none;min-height:40px;padding:0 16px;border-radius:9px;font-weight:700;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pt{border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ptab{border-collapse:separate;border-spacing:0;width:100%;border-radius:0}
+.ptab th,.ptab td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px;text-align:center;vertical-align:top;white-space:normal}
+.ptab thead th{position:sticky;top:0;background:var(--card);font-size:14px;color:var(--ink);font-weight:800;z-index:2}
+.ptab .pdate{font-size:12px;color:var(--mute);font-weight:600}
+.ptab tbody th,.ptab tfoot th,.ptab thead th:first-child{position:sticky;left:0;background:var(--card);text-align:left;font-weight:800;z-index:3;min-width:110px}
+.ptab td.td,.ptab th.td{background:rgba(52,112,208,.08)}
+.pcell{min-width:118px;cursor:pointer}
+.pcell:hover{background:rgba(52,112,208,.05)}
+.padd{color:var(--mute);font-size:20px;font-weight:700;opacity:.45}
+.pc{display:inline-flex;align-items:center;gap:4px;margin:2px;padding:4px 8px;border-radius:8px;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pc.m{background:#fff1d6;color:#8a5300}.pc.s{background:#dde8fb;color:#1d3a96}.pc.j{background:#e6e0f7;color:#4b2a9a}
+.pc button{min-height:22px;padding:0 6px;border-radius:99px;background:rgba(0,0,0,.08);color:inherit;font-size:13px}
+.ptot{white-space:nowrap;min-width:70px}
+.mtab td.mc{min-width:30px;padding:6px 2px;font-size:12px;font-weight:800;cursor:pointer}
+.mtab th{padding:6px 2px}.mtab th.sun{color:var(--red)}
+.mc.kM{background:#fff1d6;color:#8a5300}.mc.kS{background:#dde8fb;color:#1d3a96}.mc.kMS{background:linear-gradient(135deg,#fff1d6 50%,#dde8fb 50%);color:#1d1716}.mc.kJ{background:#e6e0f7;color:#4b2a9a}
+.drow{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.dname{font-weight:800}
+.dline{position:relative;height:40px;background:var(--bg);border-radius:10px;cursor:pointer}
+.dline .padd{position:absolute;left:10px;top:8px;font-size:14px}
+.dblk{position:absolute;top:4px;bottom:4px;border-radius:8px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.dblk.m{background:#fff1d6;color:#8a5300}.dblk.s{background:#dde8fb;color:#1d3a96}.dblk.j{background:#e6e0f7;color:#4b2a9a}
+.dticks{position:relative;height:18px}.dticks span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mute)}
+.pov{position:fixed;inset:0;background:rgba(20,10,8,.5);display:grid;place-items:center;padding:12px;z-index:50}
+.pmod{background:var(--card);border-radius:18px;padding:18px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.plab{font-size:13px;font-weight:800;color:var(--mute);margin:14px 0 6px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.pre{display:flex;gap:8px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px;font-size:14px;color:var(--ink);cursor:pointer}
+.pre:has(input:checked){border-color:var(--red);background:rgba(52,112,208,.06)}
+.pre input[type=radio]{margin:3px 0 0;min-height:auto;width:auto;display:inline-block;flex:none}
+.pre>span{flex:1;line-height:1.35}
+.pre input[type=time]{min-height:34px;padding:2px 4px;width:100px;font-size:14px;display:inline-block;margin-top:4px}
+.pdays{display:flex;flex-wrap:wrap;gap:6px}
+.pdays label{display:inline-flex}.pdays input{position:absolute;opacity:0;width:1px;height:1px}
+.pdays span{display:inline-block;padding:9px 12px;border-radius:10px;border:2px solid var(--line);font-weight:700;color:var(--ink);font-size:14px;cursor:pointer}
+.pdays input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
+.pdays input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+@media(max-width:600px){.drow{grid-template-columns:90px 1fr}.pcell{min-width:104px}}
+</style>
 </head>
 <body class="adm">
 <div id="app"><div class="top"><img class="logo s" src="logo.png" alt="Casa Di Meco"></div><div class="band"><p class="hint">Chargement…</p></div></div>
@@ -60,7 +105,7 @@ function bumpIdle(){if(!KIOSK)return;clearTimeout(idleT);idleT=setTimeout(async(
 if(KIOSK){try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 
 const S={user:null,isSuper:false,restos:[],R:store.get('pointeuse_resto'),tab:'direct',emps:[],shifts:[],devices:[],
-  week:monday(new Date()),day:ymd(new Date()),month:new Date(new Date().getFullYear(),new Date().getMonth(),1),planned:[],rev:[],msg:'',err:false,loading:false,managers:{},allRestos:[]};
+  week:monday(new Date()),day:ymd(new Date()),pv:'semaine',pd:ymd(new Date()),pm:null,month:new Date(new Date().getFullYear(),new Date().getMonth(),1),planned:[],rev:[],msg:'',err:false,loading:false,managers:{},allRestos:[]};
 
 const resto=()=>S.restos.find(r=>r.id===S.R);
 const empName=id=>(S.emps.find(e=>e.id===id)||{}).name||'?';
@@ -81,7 +126,8 @@ async function boot(){
 }
 function range(){
   const today=new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
-  if(S.tab==='semaine'||S.tab==='planning')return[S.week,addD(S.week,7)];
+  if(S.tab==='planning')return pRange();
+  if(S.tab==='semaine')return[S.week,addD(S.week,7)];
   if(S.tab==='ca')return[S.month,new Date(S.month.getFullYear(),S.month.getMonth()+1,1)];
   if(S.tab==='jour')return[parse(S.day),addD(parse(S.day),1)];
   return[addD(today,-7),addD(today,1)];
@@ -248,32 +294,100 @@ function vAdmin(){
   <p class="small">Le compte du gérant se crée d'abord dans Supabase › Authentication › Add user. « Couper l'accès » bloque la pointeuse de ce restaurant (impayé, fin de contrat) sans effacer les données.</p>`;
 }
 
+// ---------- PLANNING : vues Jour / Semaine / Mois + saisie rapide ----------
+const PRESETS=[
+  {k:'cc',l:'Coupure cuisine',s:[['09:30','14:30'],['17:30','23:00']]},
+  {k:'cs',l:'Coupure salle',s:[['10:00','14:30'],['18:00','23:00']]},
+  {k:'mc',l:'Midi cuisine',s:[['09:30','14:30']]},
+  {k:'sc',l:'Soir cuisine',s:[['17:30','23:00']]},
+  {k:'ms',l:'Midi salle',s:[['10:00','14:30']]},
+  {k:'ss',l:'Soir salle / livreur',s:[['18:00','23:00']]},
+  {k:'jm',l:'Journée match',s:[['10:00','00:30']]}
+];
+const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const isMidi=p=>tmin(p.start_time)<15*60&&tmin(p.end_time)>tmin(p.start_time)&&tmin(p.end_time)<=16*60+30;
+const isSoir=p=>tmin(p.start_time)>=15*60;
+const kind=p=>isMidi(p)?'m':isSoir(p)?'s':'j';
+function pAnchor(){return parse(S.pd)}
+function pRange(){const d=pAnchor();
+  if(S.pv==='jour')return[d,addD(d,1)];
+  if(S.pv==='mois')return[new Date(d.getFullYear(),d.getMonth(),1),new Date(d.getFullYear(),d.getMonth()+1,1)];
+  const m=monday(d);return[m,addD(m,7)];}
+function pTitle(){const d=pAnchor();
+  if(S.pv==='jour')return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  if(S.pv==='mois')return d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  const m=monday(d),e=addD(m,6);return `Semaine du ${m.getDate()} ${MOIS[m.getMonth()]} au ${e.getDate()} ${MOIS[e.getMonth()]}`;}
+const chip=(p,del)=>`<span class="pc ${kind(p)}">${t5(p.start_time)}–${t5(p.end_time)}${del?`<button data-a="pDel" data-id="${esc(p.id)}" aria-label="Retirer ce service">×</button>`:''}</span>`;
 function vPlanning(){
-  const ds=[...Array(7)].map((_,i)=>addD(S.week,i)),act=S.emps.filter(e=>e.active),r=resto();
+  const act=S.emps.filter(e=>e.active),r=resto();
   const url=r&&r.planning_token?location.href.replace(/gerant\.html.*$/,'')+'planning.html?t='+r.planning_token:'';
+  const wk=[...Array(7)].map((_,i)=>addD(S.week,i));
+  const body=!act.length?'<div class="empty">Ajoute d\'abord ton équipe dans l\'onglet Équipe.</div>'
+    :S.pv==='jour'?pDayView(act):S.pv==='mois'?pMonthView(act):pWeekView(act);
+  return `<div class="pbar">
+    <div class="seg" role="tablist">${[['jour','Jour'],['semaine','Semaine'],['mois','Mois']].map(([k,l])=>`<button class="${S.pv===k?'on':''}" data-a="pv" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="row" style="margin:0"><button class="sec" data-a="pnav" data-n="-1" aria-label="Précédent">‹</button><h3 style="margin:0${S.pv==='semaine'?'':';text-transform:capitalize'}">${pTitle()}</h3><button class="sec" data-a="pnav" data-n="1" aria-label="Suivant">›</button><button class="sec" data-a="ptoday">Aujourd'hui</button></div></div>
+  <p class="small" style="margin:6px 0 12px">Touche une case pour ajouter des horaires (coupure cuisine, coupure salle, midi, soir…). <span class="pc m">midi</span> <span class="pc s">soir</span> <span class="pc j">journée / coupure longue</span></p>
+  ${body}
+  ${S.pv==='semaine'&&act.length?`<div class="row" style="margin-top:14px"><button class="sec" data-a="pCopy">Copier la semaine précédente</button><button class="sec" data-a="pClear">Vider cette semaine</button></div>`:''}
+  ${S.pm?pModal():''}
+  ${S.pv==='semaine'&&act.length&&url?sendBox(wk,act,url):''}
+  <div class="box"><b>Lien planning pour les salariés</b><p class="small">Chacun voit le planning sur son téléphone, sans compte. Il est aussi accessible depuis la pointeuse.</p>
+  ${url?`<div class="row"><input id="plUrl" readonly value="${esc(url)}" style="flex:1;min-width:220px"><button class="pri" data-a="pLink">Copier</button><button class="sec" data-a="pReset">Changer le lien</button></div>`:'<div class="small">Lien indisponible.</div>'}</div>
+  <p class="small">Un service qui finit après minuit (ex. 18:00–00:30) compte sur le jour où il commence.</p>`;
+}
+function pWeekView(act){
+  const ds=[...Array(7)].map((_,i)=>addD(S.week,i)),today=ymd(new Date());
   const rows=act.map(e=>{let tot=0;
     const cells=ds.map(d=>{const k=ymd(d),pp=planOf(e.id,k);pp.forEach(p=>tot+=pLen(p));
-      return `<td style="text-align:left;vertical-align:top">${pp.map(p=>`<div class="tag" style="margin:2px 0;white-space:nowrap">${t5(p.start_time)}–${t5(p.end_time)} <button class="sec" data-a="pDel" data-id="${esc(p.id)}" aria-label="Supprimer ce service" style="min-height:28px;padding:0 8px;border-radius:99px">×</button></div>`).join('')}</td>`}).join('');
+      return `<td class="pcell${k===today?' td':''}" data-a="pCell" data-e="${esc(e.id)}" data-d="${k}">${pp.length?pp.map(p=>chip(p,true)).join(''):'<span class="padd">+</span>'}</td>`}).join('');
     const c=Number(e.contract_hours)||0;
-    return `<tr><td>${esc(e.name)}</td>${cells}<td><b>${dur(tot)}</b>${c?`<div class="small">contrat ${c}h</div>`:''}</td></tr>`}).join('');
-  const end=ds[6];
-  return `<div class="row"><button class="sec" data-a="wk" data-n="-7">‹ Préc.</button>
-  <h3 style="margin:0">Planning du ${S.week.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} au ${end.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</h3>
-  <button class="sec" data-a="wk" data-n="7">Suiv. ›</button></div>
-  ${act.length?`<form id="fPlan" class="box form">
-  <label>Salarié<select name="emp" id="plEmp" required>${act.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select></label>
-  <label>Jour<select name="day" id="plDay">${ds.map((d,i)=>`<option value="${ymd(d)}">${DOW[i]} ${d.getDate()}</option>`).join('')}</select></label>
-  <label>Début<input type="time" name="start" id="plS" required value="11:00"></label>
-  <label>Fin<input type="time" name="end" id="plE" required value="15:00"></label>
-  <button class="pri">Ajouter au planning</button></form>
-  <div class="scroll"><table><thead><tr><th>Salarié</th>${ds.map((d,i)=>`<th style="text-align:left">${DOW[i]} ${d.getDate()}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <div class="row" style="margin-top:14px"><button class="sec" data-a="pCopy">Copier la semaine précédente</button><button class="sec" data-a="pClear">Vider cette semaine</button></div>`
-  :'<div class="empty">Ajoute d\'abord ton équipe dans l\'onglet Équipe.</div>'}
-  ${act.length&&url?sendBox(ds,act,url):''}
-  <div class="box"><b>Lien planning pour les salariés</b><p class="small">Envoie ce lien sur le groupe de l'équipe : chacun voit le planning sur son téléphone, sans compte. Il est aussi accessible depuis la pointeuse.</p>
-  ${url?`<div class="row"><input id="plUrl" readonly value="${esc(url)}" style="flex:1;min-width:220px"><button class="pri" data-a="pLink">Copier</button><button class="sec" data-a="pReset">Changer le lien</button></div>`:'<div class="small">Lien indisponible.</div>'}</div>
-  <p class="small">Un service qui finit après minuit (ex. 19:00–00:30) compte sur le jour où il commence.</p>`;
+    return `<tr><th scope="row">${esc(e.name)}</th>${cells}<td class="ptot"><b>${hh(tot)}</b>${c?`<div class="small">/ ${c}h</div>`:''}</td></tr>`}).join('');
+  const eff=ds.map(d=>{const k=ymd(d),pp=S.planned.filter(p=>p.day===k);
+    const m=new Set(pp.filter(p=>kind(p)!=='s').map(p=>p.employee_id)).size,s=new Set(pp.filter(p=>kind(p)!=='m').map(p=>p.employee_id)).size;
+    return `<td class="small">${pp.length?`midi ${m} · soir ${s}`:'—'}</td>`}).join('');
+  return `<div class="scroll pt"><table class="ptab"><thead><tr><th>Salarié</th>${ds.map((d,i)=>`<th class="${ymd(d)===today?'td':''}">${DOW[i]}<div class="pdate">${d.getDate()} ${MOIS[d.getMonth()]}</div></th>`).join('')}<th>Total</th></tr></thead>
+  <tbody>${rows}</tbody><tfoot><tr><th scope="row" class="small">Effectif</th>${eff}<td></td></tr></tfoot></table></div>`;
 }
+function pDayView(act){
+  const k=S.pd,START=8*60,SPAN=18*60;
+  const list=act.map(e=>({e,pp:planOf(e.id,k)})).sort((a,b)=>(a.pp.length?tmin(a.pp[0].start_time):9999)-(b.pp.length?tmin(b.pp[0].start_time):9999));
+  const pos=t=>{let m=tmin(t);if(m<START)m+=1440;return Math.max(0,Math.min(100,(m-START)/SPAN*100))};
+  const ticks=[8,10,12,14,16,18,20,22,0].map(h=>`<span style="left:${pos(String(h).padStart(2,'0')+':00')}%">${h}h</span>`).join('');
+  const rows=list.map(({e,pp})=>`<div class="drow"><div class="dname">${esc(e.name)}<div class="small">${pp.length?hh(pp.reduce((a,p)=>a+pLen(p),0)):'repos'}</div></div>
+    <div class="dline" data-a="pCell" data-e="${esc(e.id)}" data-d="${k}">${pp.map(p=>{const a=pos(p.start_time);let b=pos(p.end_time);if(b<=a)b=100;
+      return `<div class="dblk ${kind(p)}" style="left:${a}%;width:${b-a}%">${t5(p.start_time)}–${t5(p.end_time)}</div>`}).join('')||'<span class="padd">+ ajouter</span>'}</div></div>`).join('');
+  const n=list.filter(x=>x.pp.length).length;
+  return `<div class="box"><div class="small" style="margin-bottom:8px"><b>${n}</b> personne${n>1?'s':''} au planning</div>
+  <div class="drow"><div class="dname"></div><div class="dticks">${ticks}</div></div>${rows}</div>`;
+}
+function pMonthView(act){
+  const a=pRange()[0],n=new Date(a.getFullYear(),a.getMonth()+1,0).getDate(),today=ymd(new Date());
+  const ds=[...Array(n)].map((_,i)=>new Date(a.getFullYear(),a.getMonth(),i+1));
+  const L=['L','M','M','J','V','S','D'];
+  const rows=act.map(e=>{let tot=0;
+    const cells=ds.map(d=>{const k=ymd(d),pp=planOf(e.id,k);pp.forEach(p=>tot+=pLen(p));
+      const ks=[...new Set(pp.map(kind))],lab=ks.includes('j')?'J':ks.includes('m')&&ks.includes('s')?'MS':ks.includes('m')?'M':ks.includes('s')?'S':'';
+      return `<td class="mc ${lab?'k'+lab:''}${k===today?' td':''}" data-a="pCell" data-e="${esc(e.id)}" data-d="${k}" title="${esc(pp.map(p=>t5(p.start_time)+'–'+t5(p.end_time)).join(' / '))}">${lab}</td>`}).join('');
+    return `<tr><th scope="row">${esc(e.name)}</th>${cells}<td class="ptot"><b>${hh(tot)}</b></td></tr>`}).join('');
+  return `<div class="scroll pt"><table class="ptab mtab"><thead><tr><th>Salarié</th>${ds.map(d=>`<th class="${ymd(d)===today?'td':''}${d.getDay()===0?' sun':''}">${L[(d.getDay()+6)%7]}<div class="pdate">${d.getDate()}</div></th>`).join('')}<th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="small">M = midi · S = soir · MS = coupure · J = journée continue. Touche une case pour voir ou changer les horaires.</p>`;
+}
+function pModal(){
+  const {e,d}=S.pm,emp=S.emps.find(x=>x.id===e);if(!emp)return '';
+  const day=parse(d),wk=[...Array(7)].map((_,i)=>addD(monday(day),i)),pp=planOf(e,d);
+  return `<div class="pov" data-a="pClose"><form id="fQuick" class="pmod" data-stop>
+  <div class="row" style="justify-content:space-between;margin:0"><h3 style="margin:0">${esc(emp.name)}</h3><button type="button" class="sec" data-a="pClose" aria-label="Fermer">✕</button></div>
+  <div class="small" style="text-transform:capitalize">${day.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</div>
+  ${pp.length?`<div style="margin:10px 0">${pp.map(p=>chip(p,true)).join(' ')}</div>`:''}
+  <div class="plab">Horaires</div>
+  <div class="pgrid">${PRESETS.map((p,i)=>`<label class="pre"><input type="radio" name="preset" value="${p.k}"${i===0?' checked':''}><span><b>${p.l}</b><br>${p.s.map(x=>x[0].replace(':','h')+'–'+x[1].replace(':','h')).join(' / ')}</span></label>`).join('')}
+  <label class="pre"><input type="radio" name="preset" value="custom"><span><b>Autre horaire</b><br><input type="time" name="cs" value="11:00" aria-label="Début"> – <input type="time" name="ce" value="15:00" aria-label="Fin"></span></label></div>
+  <div class="plab">Appliquer aussi à</div>
+  <div class="pdays">${wk.map((x,i)=>`<label><input type="checkbox" name="days" value="${ymd(x)}"${ymd(x)===d?' checked':''}><span>${DOW[i]} ${x.getDate()}</span></label>`).join('')}</div>
+  <button class="pri" style="width:100%;margin-top:14px">Ajouter au planning</button></form></div>`;
+}
+
 // ---------- envoi WhatsApp ----------
 const waNum=p=>{let d=String(p||'').replace(/[^\d+]/g,'');if(d.startsWith('+'))d=d.slice(1);else if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='33'+d.slice(1);return d.length>=10?d:''};
 const hh=ms=>{const m=Math.round(ms/60000);return Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'')};
@@ -385,6 +499,11 @@ document.addEventListener('click',async ev=>{
   if(a==='goDay'){S.day=t.dataset.d;S.tab='jour';loadResto();return}
   if(a==='csv'){csv(t.dataset.r);return}
   if(a==='mo'){S.month=new Date(S.month.getFullYear(),S.month.getMonth()+(+t.dataset.n),1);loadResto();return}
+  if(a==='pv'){S.pv=t.dataset.v;S.pm=null;loadResto();return}
+  if(a==='pnav'){const d=parse(S.pd),n=+t.dataset.n;S.pd=ymd(S.pv==='jour'?addD(d,n):S.pv==='mois'?new Date(d.getFullYear(),d.getMonth()+n,1):addD(d,7*n));S.week=monday(parse(S.pd));S.pm=null;loadResto();return}
+  if(a==='ptoday'){S.pd=ymd(new Date());S.week=monday(new Date());S.pm=null;loadResto();return}
+  if(a==='pCell'){S.pm={e:t.dataset.e,d:t.dataset.d};render();return}
+  if(a==='pClose'){if(t.classList.contains('pov')&&ev.target.closest('[data-stop]'))return;S.pm=null;render();return}
   if(a==='pDel'){act(sb.from('planned_shifts').delete().eq('id',id),'Retiré du planning.');return}
   if(a==='pClear'){
     if(!S.planned.some(p=>p.day>=ymd(S.week)&&p.day<ymd(addD(S.week,7))))return say('La semaine est déjà vide.');
@@ -443,6 +562,15 @@ document.addEventListener('submit',async ev=>{
     if(v.pin){const p=await sb.rpc('set_employee_pin',{p_employee:id,p_pin:v.pin});if(p.error)return say(emsg(p.error),true)}
     act(sb.from('employees').update({name:v.name.trim(),contract_hours:v.hours===''?null:Number(v.hours),...payOf(v)}).eq('id',id),'Enregistré.');return;
   }
+  if(f.id==='fQuick'){
+    const fd=new FormData(f),pk=fd.get('preset'),days=fd.getAll('days');
+    if(!days.length)return say('Choisis au moins un jour.',true);
+    const slots=pk==='custom'?[[fd.get('cs'),fd.get('ce')]]:(PRESETS.find(x=>x.k===pk)||{s:[]}).s;
+    if(!slots.length||slots.some(([x,y])=>!x||!y||x===y))return say('Horaires invalides.',true);
+    const e=S.pm.e,rows=[];
+    days.forEach(d=>slots.forEach(([st,en])=>{if(!S.planned.some(p=>p.employee_id===e&&p.day===d&&t5(p.start_time)===st))rows.push({employee_id:e,day:d,start_time:st,end_time:en})}));
+    if(!rows.length)return say('Ces horaires sont déjà au planning.');
+    S.pm=null;act(sb.from('planned_shifts').insert(rows),rows.length+' service'+(rows.length>1?'s':'')+' ajouté'+(rows.length>1?'s':'')+'.');return}
   if(f.id==='fPlan'){
     if(v.start===v.end)return say(ERR.planned_empty,true);
     act(sb.from('planned_shifts').insert({employee_id:v.emp,day:v.day,start_time:v.start,end_time:v.end}),'Ajouté au planning.');return}
